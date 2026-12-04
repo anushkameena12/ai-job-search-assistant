@@ -1,4 +1,10 @@
+
+from pathlib import Path
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
 
 class Settings(BaseSettings):
@@ -6,10 +12,13 @@ class Settings(BaseSettings):
     app_name: str = "AI Job Search & Application Assistant"
     environment: str = "development"
     debug: bool = True
+    database_url: str | None = None
 
     model_config = SettingsConfigDict(
-        env_file=".env",
-        env_file_encoding="utf-8"
+        env_file=PROJECT_ROOT / ".env.local",
+        env_file_encoding="utf-8",
+        extra="ignore"
     )
+
 
 settings = Settings()
