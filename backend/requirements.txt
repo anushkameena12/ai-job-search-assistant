@@ -3,3 +3,4 @@ uvicorn[standard]==0.55.0
 pydantic-settings==2.16.4
 sqlalchemy==2.1.9
 psycopg[binary]==3.3.9
+google-genai==3.9.0
