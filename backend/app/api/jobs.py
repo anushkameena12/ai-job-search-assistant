@@ -1,4 +1,5 @@
-from fastapi import APIRouter, Depends
+
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
@@ -9,6 +10,7 @@ router = APIRouter(
     prefix="/jobs",
     tags=["Jobs"]
 )
+
 
 @router.post("/", response_model=JobResponse, status_code=201)
 def create_job(
@@ -22,3 +24,36 @@ def create_job(
     db.refresh(new_job)
 
     return new_job
+
+
+@router.get("/", response_model=list[JobResponse])
+def get_jobs(
+    skip: int = Query(default=0, ge=0),
+    limit: int = Query(default=50, ge=1, le=100),
+    db: Session = Depends(get_db)
+):
+    jobs = (
+        db.query(Job)
+        .order_by(Job.created_at.desc())
+        .offset(skip)
+        .limit(limit)
+        .all()
+    )
+
+    return jobs
+
+
+@router.get("/{job_id}", response_model=JobResponse)
+def get_job(
+    job_id: int,
+    db: Session = Depends(get_db)
+):
+    job = db.query(Job).filter_by(id=job_id).first()
+
+    if job is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Job not found"
+        )
+
+    return job
