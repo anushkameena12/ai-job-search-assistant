@@ -201,3 +201,69 @@ def test_get_job_returns_404_when_missing(client_with_fake_db):
 
     assert response.status_code == 404
     assert response.json()["detail"] == "Job not found"
+
+
+def test_create_job_rejects_duplicate(client_with_fake_db):
+    client, fake_db = client_with_fake_db
+
+    fake_db.jobs.append(
+        make_fake_job(1, "Python Developer")
+    )
+
+    response = client.post(
+        "/jobs/",
+        json={
+            "title": " python   developer ",
+            "company": " abc tech ",
+            "description": "Looking for a Python developer.",
+            "location": " remote ",
+            "job_url": "https://example.com/jobs/2"
+        }
+    )
+
+    assert response.status_code == 409
+    assert response.json()["detail"] == "This job already exists."
+    assert len(fake_db.jobs) == 1
+
+
+def test_create_job_allows_different_location(client_with_fake_db):
+    client, fake_db = client_with_fake_db
+
+    fake_db.jobs.append(
+        make_fake_job(1, "Python Developer")
+    )
+
+    response = client.post(
+        "/jobs/",
+        json={
+            "title": "Python Developer",
+            "company": "ABC Tech",
+            "description": "Looking for a Python developer.",
+            "location": "Bengaluru"
+        }
+    )
+
+    assert response.status_code == 201
+    assert len(fake_db.jobs) == 2
+
+
+def test_create_job_allows_different_company(client_with_fake_db):
+    client, fake_db = client_with_fake_db
+
+    fake_db.jobs.append(
+        make_fake_job(1, "Python Developer")
+    )
+
+    response = client.post(
+        "/jobs/",
+        json={
+            "title": "Python Developer",
+            "company": "Different Tech",
+            "description": "Looking for a Python developer.",
+            "location": "Remote"
+        }
+    )
+
+    assert response.status_code == 201
+    assert len(fake_db.jobs) == 2
+

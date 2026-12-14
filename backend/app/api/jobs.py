@@ -12,11 +12,35 @@ router = APIRouter(
 )
 
 
+def normalize_value(value: str | None) -> str:
+    """Normalize text for duplicate comparison."""
+    return " ".join((value or "").lower().split())
+
+
 @router.post("/", response_model=JobResponse, status_code=201)
 def create_job(
     job_data: JobCreate,
     db: Session = Depends(get_db)
 ):
+    normalized_title = normalize_value(job_data.title)
+    normalized_company = normalize_value(job_data.company)
+    normalized_location = normalize_value(job_data.location)
+
+    existing_jobs = db.query(Job).all()
+
+    for existing_job in existing_jobs:
+        is_duplicate = (
+            normalize_value(existing_job.title) == normalized_title
+            and normalize_value(existing_job.company) == normalized_company
+            and normalize_value(existing_job.location) == normalized_location
+        )
+
+        if is_duplicate:
+            raise HTTPException(
+                status_code=409,
+                detail="This job already exists."
+            )
+
     new_job = Job(**job_data.model_dump())
 
     db.add(new_job)
