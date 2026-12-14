@@ -1,7 +1,7 @@
 
 const navigation = [
   { label: "Overview", icon: "◫", href: "/", active: true },
-  { label: "Find Jobs", icon: "⌕", active: false },
+  { label: "Find Jobs", icon: "⌕", href: "/jobs", active: false },
   { label: "My Applications", icon: "▤", active: false },
   { label: "Saved Jobs", icon: "☆", active: false },
   { label: "My Profile", icon: "◎", active: false },
